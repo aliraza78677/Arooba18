@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A surprise for Arooba</title>
+<meta name="claude:search" content="An interactive birthday greeting for Arooba. Tap a gift box, blow out the candles on a cake and open a letter, with confetti, balloons and a music tune.">
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+body{min-height:100vh;background:linear-gradient(#24104a,#7a2068);color:#fff;font-family:system-ui,sans-serif;text-align:center;overflow-x:hidden}
+h1{font-size:2.3rem;line-height:1.2;color:#ffd166}p{font-size:1.15rem;line-height:1.6}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+h1{text-shadow:0 0 18px #ff6f9199}
+section:not(#s4) h1{background:linear-gradient(90deg,#ffd166,#ff6f91,#78dce8,#baa0ff,#ffd166);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;animation:shine 4s linear infinite}
+@keyframes shine{to{background-position:300% 0}}
+.bal{position:fixed;bottom:-90px;font-size:3.2rem;animation:up linear infinite;pointer-events:none;z-index:0}
+@keyframes up{50%{margin-left:30px}to{transform:translateY(-120vh)}}
+.pop{animation:pop .9s forwards!important}
+@keyframes pop{15%,45%{transform:rotate(-18deg) scale(1.1)}30%,60%{transform:rotate(18deg) scale(1.2)}75%{transform:scale(.6)}to{transform:scale(3.5);opacity:0}}
+#cake{filter:drop-shadow(0 0 30px #ffd166);animation:float 2s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-14px) scale(1.06)}}
+#s4.on .card{animation:flip 1s cubic-bezier(.2,1.4,.4,1)}
+@keyframes flip{from{transform:perspective(800px) rotateY(180deg) scale(.2);opacity:0}}
+#letter span{opacity:0;animation:word .5s forwards}
+@keyframes word{from{opacity:0;filter:blur(6px)}to{opacity:1}}
+</style></head><body>
+<style>
+section{display:none;min-height:100vh;padding:32px 20px;flex-direction:column;align-items:center;justify-content:center;gap:24px;position:relative;z-index:1}
+section.on{display:flex;animation:in .6s}
+@keyframes in{from{opacity:0;transform:scale(.85)}}
+.emoji{font-size:9rem;line-height:1.1;display:block}
+.bounce{animation:b 1.2s infinite}
+@keyframes b{50%{transform:translateY(-18px) rotate(6deg)}}
+.btn{background:#ff6f91;padding:14px 30px;border-radius:40px;font-weight:700}
+.card{background:#fff;color:#35104f;border-radius:24px;padding:28px 22px;max-width:380px}
+.card h1{color:#d63c6b;margin-bottom:14px}
+canvas{position:fixed;inset:0;pointer-events:none;z-index:2}
+</style>
+<section class="on" id="s1">
+  <h1>Arooba, you have a surprise!</h1>
+  <button data-go="s2" aria-label="Open the gift"><span class="emoji bounce">🎁</span></button>
+  <p>Tap the gift to open it</p>
+</section>
+<section id="s2">
+  <h1>Happy 18th Birthday,<br>Arooba! 🎉</h1>
+  <span class="emoji" id="cake">🎂</span>
+  <p id="hint">Make a wish, then blow out the candles</p>
+  <button class="btn" id="blow">Blow the candles 🌬️</button>
+</section>
+<section id="s3">
+  <h1>One more thing…</h1>
+  <button data-go="s4" aria-label="Open the letter"><span class="emoji bounce">💌</span></button>
+  <p>Tap the letter</p>
+</section>
+<section id="s4">
+  <div class="card">
+    <h1>Dear Cousin,</h1>
+    <p id="letter">Happy 18th birthday! You were born to start every year with a celebration. May this one bring you big dreams, real happiness, good health and lots of reasons to smile. 💖</p>
+    <p><br><b>1st January 2027</b></p>
+  </div>
+  <button class="btn" data-go="s1">Play again 🔁</button>
+</section>
+<canvas id="c"></canvas>
+<script>
+const c=document.getElementById('c'),x=c.getContext('2d');let bits=[],ac;
+function size(){c.width=innerWidth;c.height=innerHeight}size();addEventListener('resize',size);
+function burst(n){const col=['#ffd166','#ff6f91','#78dce8','#baa0ff','#fff','#8ce99a'];
+for(let i=0;i<n;i++)bits.push({x:c.width/2,y:c.height*.45,vx:(Math.random()-.5)*14,vy:-Math.random()*15-3,c:col[i%6],r:Math.random()*7+5,a:Math.random()*6})}
+(function draw(){x.clearRect(0,0,c.width,c.height);bits.forEach(b=>{b.vy+=.3;b.vx*=.98;if(b.vy>3)b.vy=3;b.x+=b.vx;b.y+=b.vy;b.a+=.15;x.fillStyle=b.c;x.fillRect(b.x,b.y,b.r*Math.abs(Math.cos(b.a))+2,b.r*.6)});bits=bits.filter(b=>b.y<c.height+20);requestAnimationFrame(draw)})();
+let playing=[];
+function song(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume();playing.forEach(o=>{try{o.stop()}catch(e){}});playing=[];
+let t=ac.currentTime+.1;[[67,.75],[67,.25],[69,1],[67,1],[72,1],[71,2],[67,.75],[67,.25],[69,1],[67,1],[74,1],[72,2],[67,.75],[67,.25],[79,1],[76,1],[72,1],[71,1],[69,2],[77,.75],[77,.25],[76,1],[72,1],[74,1],[72,3]].forEach(([m,d])=>{const o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.value=440*2**((m-69)/12);g.gain.setValueAtTime(.25,t);g.gain.exponentialRampToValueAtTime(.001,t+d*.45+.3);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d*.45+.35);playing.push(o);t+=d*.45})}catch(e){}}
+const $=i=>document.getElementById(i);
+function go(id){document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id===id));scrollTo(0,0)}
+let timer;
+function rocket(){const px=c.width*(.15+Math.random()*.7),py=c.height*(.1+Math.random()*.35),col=['#ffd166','#ff6f91','#78dce8','#baa0ff','#8ce99a'][Math.random()*5|0];
+for(let i=0;i<60;i++){const a=i/60*6.283,v=3+Math.random()*5;bits.push({x:px,y:py,vx:Math.cos(a)*v,vy:Math.sin(a)*v-2,c:col,r:6,a:Math.random()*6})}}
+function show(n){for(let i=0;i<n;i++)setTimeout(rocket,i*350)}
+for(let i=0;i<12;i++){const e=document.createElement('span');e.className='bal';e.textContent=['🎈','🎈','✨','💖'][i%4];e.style.left=Math.random()*90+'%';e.style.animationDuration=7+Math.random()*7+'s';e.style.animationDelay=-Math.random()*12+'s';document.body.appendChild(e)}
+function words(){const p=$('letter');p.innerHTML=p.textContent.trim().split(' ').map((w,i)=>'<span style="animation-delay:'+(1+i*.12)+'s">'+w+'</span>').join(' ')}
+function open(id){go(id);
+if(id==='s2'){burst(180);show(5);$('cake').textContent='🎂';$('hint').textContent='Make a wish, then blow out the candles';$('blow').hidden=false}
+if(id==='s4'){words();burst(220);show(8)}}
+document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{const id=b.dataset.go,e=b.querySelector('.emoji');clearTimeout(timer);if(!e)return open(id);
+if(id==='s2')song();b.disabled=true;e.classList.add('pop');timer=setTimeout(()=>{e.classList.remove('pop');b.disabled=false;open(id)},900)});
+$('blow').onclick=()=>{$('blow').hidden=true;$('cake').textContent='🍰';$('hint').textContent='Yay! May your wish come true ✨';burst(150);show(6);timer=setTimeout(()=>go('s3'),3000)};
+</script>
+</body></html>
